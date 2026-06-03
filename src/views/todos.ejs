@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Todos - Todo App</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <span class="nav-brand">Todo App</span>
+      <div class="nav-right">
+        <span class="nav-user">Hello, <%= username %></span>
+        <a href="/logout" class="btn btn-logout">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="todo-header">
+      <h1>My Tasks</h1>
+    </div>
+
+    <% if (error) { %>
+      <div class="error-message"><%= error %></div>
+    <% } %>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="pending">Pending</button>
+      <button class="filter-btn" data-filter="completed">Completed</button>
+    </div>
+
+    <form id="todo-form" class="todo-form">
+      <div class="form-row">
+        <input type="text" id="todo-title" placeholder="What needs to be done?" required>
+        <input type="date" id="todo-due-date">
+        <button type="submit" class="btn btn-primary">Add</button>
+      </div>
+      <textarea id="todo-description" placeholder="Description (optional)" rows="2"></textarea>
+    </form>
+
+    <div id="todo-list" class="todo-list">
+      <% todos.forEach(function(todo) { %>
+        <div class="todo-item <%= todo.status === 'completed' ? 'completed' : '' %>" data-id="<%= todo.id %>">
+          <div class="todo-check">
+            <input type="checkbox" class="todo-toggle" <%= todo.status === 'completed' ? 'checked' : '' %>>
+          </div>
+          <div class="todo-content">
+            <div class="todo-title"><%= todo.title %></div>
+            <% if (todo.description) { %>
+              <div class="todo-desc"><%= todo.description %></div>
+            <% } %>
+            <div class="todo-meta">
+              <span>Created: <%= new Date(todo.created_at).toLocaleDateString() %></span>
+              <% if (todo.due_date) { %>
+                <span class="due-date">Due: <%= new Date(todo.due_date).toLocaleDateString() %></span>
+              <% } %>
+              <% if (todo.completed_at) { %>
+                <span>Completed: <%= new Date(todo.completed_at).toLocaleDateString() %></span>
+              <% } %>
+            </div>
+          </div>
+          <div class="todo-actions">
+            <button class="btn-edit" title="Edit">&#9998;</button>
+            <button class="btn-delete" title="Delete">&times;</button>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+
+    <div id="empty-state" class="empty-state" style="<%= todos.length === 0 ? '' : 'display:none' %>">
+      <p>No tasks yet. Add one above!</p>
+    </div>
+  </main>
+
+  <div id="edit-modal" class="modal-overlay" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Edit Task</h2>
+        <button class="modal-close">&times;</button>
+      </div>
+      <form id="edit-form">
+        <input type="hidden" id="edit-id">
+        <div class="form-group">
+          <label for="edit-title">Title</label>
+          <input type="text" id="edit-title" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-description">Description</label>
+          <textarea id="edit-description" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="edit-due-date">Due Date</label>
+          <input type="date" id="edit-due-date">
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="edit-status"> Completed
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>
